@@ -51,59 +51,74 @@ const Discount = styled.div`
 `;
 
 function CabinRow({ cabin }) {
+  const { isDeleting, deleteCabin } = useDeleteCabin();
+  const { isCreating, createCabin } = useCreateCabin();
 
-  const {isDeleting,deleteCabin} = useDeleteCabin()
-  const {isCreating, createCabin} = useCreateCabin()
+  const { id, name, maxCapacity, regularPrice, discount, image, description } =
+    cabin;
 
-    const { id , name, maxCapacity, regularPrice, discount, image ,description} = cabin;
-
-  function handleDuplicate(){
+  function handleDuplicate() {
     createCabin({
       name: `copy of ${name}`,
-       maxCapacity, regularPrice, discount, image,description
-    })
+      maxCapacity,
+      regularPrice,
+      discount,
+      image,
+      description,
+    });
   }
-
 
   return (
     <>
-    <Table.Row>
-      <Img src={image} />
-      <Cabin>{name}</Cabin>
-      <div>Fits Up to {maxCapacity} guests</div>
-      <Price>{formatCurrency(regularPrice)}</Price>
+      <Table.Row>
+        <Img src={image} />
+        <Cabin>{name}</Cabin>
+        <div>Fits Up to {maxCapacity} guests</div>
+        <Price>{formatCurrency(regularPrice)}</Price>
 
-      {discount?(<Discount>{formatCurrency(discount)}</Discount>):<span>&mdash;</span>}
-      <div>
-        {/* <button disabled={isCreating} onClick={()=> handleDuplicate()}><HiSquare2Stack/></button> */}
-        <Modal>
-          <Menus.Menu>
-          <Menus.Toggle id={id}/>
-          <Menus.List id={id}>
-            <Menus.Button icon={<HiSquare2Stack/>} onClick={()=> handleDuplicate()}>Duplicates</Menus.Button>
-            
-            <Modal.Open opens='edit'>
-              <Menus.Button icon={<HiPencil/>}>Edit</Menus.Button>
-          </Modal.Open>
-            
-            <Modal.Open opens='delete'>
-            <Menus.Button icon={<HiTrash/>}>Delete</Menus.Button>
-          </Modal.Open>
-          </Menus.List>
-          
-          <Modal.Window name='edit'>
-            <CreateCabinForm cabinToEdit={cabin}/>
-          </Modal.Window>
-           
-          <Modal.Window name='delete'>
-            <ConfirmDelete resourceName='Cabins' disabled={isDeleting} onConfirm={() => deleteCabin(id)}/>
-          </Modal.Window>
-        </Menus.Menu>
-        </Modal>
-        
-      </div>
-    </Table.Row>
+        {discount ? (
+          <Discount>{formatCurrency(discount)}</Discount>
+        ) : (
+          <span>&mdash;</span>
+        )}
+        <div>
+          {/* <button disabled={isCreating} onClick={()=> handleDuplicate()}><HiSquare2Stack/></button> */}
+          <Modal>
+            <Menus.Menu>
+              <Menus.Toggle id={id} />
+              <Menus.List id={id}>
+                <Menus.Button
+                  icon={<HiSquare2Stack />}
+                  onClick={() => handleDuplicate()}
+                  disabled={isCreating}
+                >
+                  Duplicates
+                </Menus.Button>
 
+                <Modal.Open opens="edit">
+                  <Menus.Button icon={<HiPencil />}>Edit</Menus.Button>
+                </Modal.Open>
+
+                <Modal.Open opens="delete">
+                  <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
+                </Modal.Open>
+              </Menus.List>
+
+              <Modal.Window name="edit">
+                <CreateCabinForm cabinToEdit={cabin} />
+              </Modal.Window>
+
+              <Modal.Window name="delete">
+                <ConfirmDelete
+                  resourceName="Cabins"
+                  disabled={isDeleting}
+                  onConfirm={() => deleteCabin(id)}
+                />
+              </Modal.Window>
+            </Menus.Menu>
+          </Modal>
+        </div>
+      </Table.Row>
     </>
   );
 }

@@ -65,57 +65,67 @@ const StyledButton = styled.button`
   }
 `;
 
-const MenusContext = createContext()
+const MenusContext = createContext();
 
-export default function Menus({children}) {
-  const [openId,setOpenId] = useState()
-  const [position,setPosition] = useState(null)
-  const close = ()=>setOpenId('')
-  const open = setOpenId
+export default function Menus({ children }) {
+  const [openId, setOpenId] = useState();
+  const [position, setPosition] = useState(null);
+  const close = () => setOpenId("");
+  const open = setOpenId;
   return (
-    <MenusContext.Provider value={{openId,close,open,position,setPosition}}>  
+    <MenusContext.Provider
+      value={{ openId, close, open, position, setPosition }}
+    >
       {children}
     </MenusContext.Provider>
-    
-  )
+  );
 }
 
-function Toggle({id}){
-  const {openId,close,open,setPosition}= useContext(MenusContext)
-  function handleClick(e){
-    const rect = e.target.closest('button').getBoundingClientRect()
-    setPosition({x:window.innerWidth - rect.width - rect.x,
-      y: rect.y + rect.height +8,
-    })
-    openId === '' || openId !== id ? open(id):close()
+function Toggle({ id }) {
+  const { openId, close, open, setPosition } = useContext(MenusContext);
+  function handleClick(e) {
+    e.stopPropagation();
+    const rect = e.target.closest("button").getBoundingClientRect();
+    setPosition({
+      x: window.innerWidth - rect.width - rect.x,
+      y: rect.y + rect.height + 8,
+    });
+    openId === "" || openId !== id ? open(id) : close();
   }
-  return <StyledToggle onClick={handleClick}>
-    <HiEllipsisVertical/>
-  </StyledToggle>
+  return (
+    <StyledToggle onClick={handleClick}>
+      <HiEllipsisVertical />
+    </StyledToggle>
+  );
 }
-function List({id,children}){
-  const {openId,position,close}= useContext(MenusContext)
-  const ref = useCloseModal(close)
-  if ( openId !== id) return null;
+function List({ id, children }) {
+  const { openId, position, close } = useContext(MenusContext);
+  const ref = useCloseModal(close, false);
+  if (openId !== id) return null;
   return createPortal(
-      <StyledList position={position} ref={ref}>
-        {children}
-      </StyledList>,document.body)
-
+    <StyledList position={position} ref={ref}>
+      {children}
+    </StyledList>,
+    document.body
+  );
 }
-function Button({children,icon,onClick}){
-  const {close} = useContext(MenusContext)
-  function handleClick(){
-    onClick?.()
-    close()
+function Button({ children, icon, onClick }) {
+  const { close } = useContext(MenusContext);
+  function handleClick() {
+    onClick?.();
+    close();
   }
-  return <li>
-    <StyledButton onClick={handleClick}>{icon}<span>{children}</span></StyledButton>
-  </li>
+  return (
+    <li>
+      <StyledButton onClick={handleClick}>
+        {icon}
+        <span>{children}</span>
+      </StyledButton>
+    </li>
+  );
 }
 
-Menus.Menu = StyledMenu
-Menus.Toggle = Toggle
-Menus.List = List
-Menus.Button = Button
-
+Menus.Menu = StyledMenu;
+Menus.Toggle = Toggle;
+Menus.List = List;
+Menus.Button = Button;
